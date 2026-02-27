@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>牙科医生工作站</title>
+  <style>
+    :root {
+      --his-primary: #3060F0;
+      --his-link: #2F6BFF;
+      --his-danger: #E54545;
+      --his-bg: #F0F0F0;
+      --his-surface: #FFFFFF;
+      --his-border: #D9D9D9;
+      --his-border-light: #E6E6E6;
+      --his-text: #303030;
+      --his-text-secondary: #606266;
+      --his-text-disabled: #A8ABB2;
+      --his-rail-bg: #304050;
+      --his-row-selected: #DCE8FF;
+      --his-radius-sm: 2px;
+      --his-radius-md: 4px;
+      --his-control-h: 28px;
+      --his-control-h-md: 32px;
+      --his-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif;
+      --his-font-size: 12px;
+      --his-line: 18px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--his-font);
+      font-size: var(--his-font-size);
+      line-height: var(--his-line);
+      background-color: var(--his-bg);
+      color: var(--his-text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* 左侧患者列表 */
+    .patient-list {
+      width: 280px;
+      background: var(--his-surface);
+      border-right: 1px solid var(--his-border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .list-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--his-border-light);
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: var(--his-control-h-md);
+      padding: 0 32px 0 12px;
+      border: 1px solid var(--his-border);
+      border-radius: var(--his-radius-md);
+      font-size: var(--his-font-size);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--his-primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--his-text-secondary);
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-tab {
+      flex: 1;
+      height: var(--his-control-h);
+      background: var(--his-surface);
+      border: 1px solid var(--his-border);
+      border-radius: var(--his-radius-sm);
+      font-size: var(--his-font-size);
+      cursor: pointer;
+      text-align: center;
+      line-height: calc(var(--his-control-h) - 2px);
+    }
+
+    .filter-tab.active {
+      background: var(--his-primary);
+      color: white;
+      border-color: var(--his-primary);
+    }
+
+    .patient-item {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--his-border-light);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .patient-item:hover {
+      background: #f8f8f8;
+    }
+
+    .patient-item.selected {
+      background: var(--his-row-selected);
+    }
+
+    .patient-name {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .patient-info {
+      color: var(--his-text-secondary);
+      font-size: 11px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--his-text-disabled);
+    }
+
+    /* 中央主工作区 */
+    .main-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--his-surface);
+    }
+
+    .odontogram-section {
+      padding: 16px;
+      border-bottom: 1px solid var(--his-border-light);
+    }
+
+    .odontogram-title {
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--his-text);
+    }
+
+    .odontogram-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .jaw {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      max-width: 500px;
+    }
+
+    .tooth {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--his-border);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      cursor: pointer;
+      background: white;
+      transition: all 0.2s;
+    }
+
+    .tooth:hover {
+      border-color: var(--his-primary);
+      background: #f0f8ff;
+    }
+
+    .tooth.marked {
+      background: #fff0f0;
+      border-color: var(--his-danger);
+    }
+
+    .upper-jaw {
+      margin-bottom: 20px;
+    }
+
+    .tabs-container {
+      display: flex;
+      border-bottom: 1px solid var(--his-border);
+    }
+
+    .tab {
+      padding: 10px 16px;
+      font-size: var(--his-font-size);
+      color: var(--his-text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab.active {
+      color: var(--his-primary);
+      border-bottom-color: var(--his-primary);
+    }
+
+    .tab-content {
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* 右侧快捷抽屉 */
+    .quick-drawer {
+      width: 240px;
+      background: var(--his-surface);
+      border-left: 1px solid var(--his-border);
+      padding: 16px;
+    }
+
+    .drawer-title {
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--his-text);
+    }
+
+    .quick-action {
+      width: 100%;
+      height: var(--his-control-h-md);
+      background: var(--his-primary);
+      color: white;
+      border: none;
+      border-radius: var(--his-radius-md);
+      font-size: var(--his-font-size);
+      cursor: pointer;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .quick-action.secondary {
+      background: white;
+      color: var(--his-primary);
+      border: 1px solid var(--his-primary);
+    }
+
+    .quick-action:disabled {
+      background: var(--his-border-light);
+      color: var(--his-text-disabled);
+      cursor: not-allowed;
+    }
+
+    /* 表单控件 */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: var(--his-font-size);
+      color: var(--his-text);
+    }
+
+    .form-control {
+      width: 100%;
+      height: var(--his-control-h-md);
+      padding: 0 12px;
+      border: 1px solid var(--his-border);
+      border-radius: var(--his-radius-md);
+      font-size: var(--his-font-size);
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--his-primary);
+    }
+
+    .form-control:disabled {
+      background: var(--his-bg);
+      color: var(--his-text-disabled);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 6px 16px;
+      height: var(--his-control-h);
+      border-radius: var(--his-radius-sm);
+      font-size: var(--his-font-size);
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--his-primary);
+      color: white;
+      border-color: var(--his-primary);
+    }
+
+    .btn-outline {
+      background: white;
+      color: var(--his-primary);
+      border-color: var(--his-primary);
+    }
+
+    .btn-danger {
+      background: var(--his-danger);
+      color: white;
+      border-color: var(--his-danger);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* 状态指示器 */
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .status-paid {
+      background: #e6f7ee;
+      color: #00a854;
+    }
+
+    .status-pending {
+      background: #fffbe6;
+      color: #faad14;
+    }
+
+    /* 响应式调整 */
+    @media (max-width: 1200px) {
+      .quick-drawer {
+        display: none;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .patient-list {
+        width: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 左侧患者列表 -->
+    <div class="patient-list">
+      <div class="list-header">
+        <div class="search-box">
+          <input type="text" class="search-input" placeholder="搜索姓名/就诊号/手机号">
+          <span class="search-icon">🔍</span>
+        </div>
+        <div class="filter-tabs">
+          <div class="filter-tab active">今日</div>
+          <div class="filter-tab">全部</div>
+          <div class="filter-tab">已完成</div>
+        </div>
+      </div>
+      
+      <div class="patient-item selected">
+        <div class="patient-name">张三</div>
+        <div class="patient-info">就诊号: ZY20240226001 | 138****1234</div>
+      </div>
+      
+      <div class="patient-item">
+        <div class="patient-name">李四</div>
+        <div class="patient-info">就诊号: ZY20240226002 | 139****5678</div>
+      </div>
+      
+      <div class="patient-item">
+        <div class="patient-name">王五</div>
+        <div class="patient-info">就诊号: ZY20240226003 | 136****9012</div>
+      </div>
+      
+      <div class="empty-state" style="display: none;">
+        暂无患者数据
+      </div>
+    </div>
+
+    <!-- 中央主工作区 -->
+    <div class="main-workspace">
+      <div class="odontogram-section">
+        <div class="odontogram-title">口腔检查 - 恒牙</div>
+        <div class="odontogram-container">
+          <div class="jaw upper-jaw">
+            <div class="tooth">18</div>
+            <div class="tooth">17</div>
+            <div class="tooth">16</div>
+            <div class="tooth">15</div>
+            <div class="tooth">14</div>
+            <div class="tooth">13</div>
+            <div class="tooth">12</div>
+            <div class="tooth">11</div>
+            <div class="tooth">21</div>
+            <div class="tooth">22</div>
+            <div class="tooth">23</div>
+            <div class="tooth">24</div>
+            <div class="tooth">25</div>
+            <div class="tooth">26</div>
+            <div class="tooth">27</div>
+            <div class="tooth marked">28</div>
+          </div>
+          <div class="jaw lower-jaw">
+            <div class="tooth">48</div>
+            <div class="tooth">47</div>
+            <div class="tooth">46</div>
+            <div class="tooth">45</div>
+            <div class="tooth">44</div>
+            <div class="tooth">43</div>
+            <div class="tooth">42</div>
+            <div class="tooth">41</div>
+            <div class="tooth">31</div>
+            <div class="tooth">32</div>
+            <div class="tooth">33</div>
+            <div class="tooth">34</div>
+            <div class="tooth">35</div>
+            <div class="tooth">36</div>
+            <div class="tooth">37</div>
+            <div class="tooth">38</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs-container">
+        <div class="tab active">诊断与计划</div>
+        <div class="tab">处置记录</div>
+        <div class="tab">医嘱与用药</div>
+        <div class="tab">病历书写</div>
+        <div class="tab">影像资料</div>
+        <div class="tab">收费结算</div>
+      </div>
+
+      <div class="tab-content">
+        <!-- 诊断与治疗计划 -->
+        <div id="diagnosis-plan">
+          <div class="form-group">
+            <label class="form-label">诊断</label>
+            <select class="form-control">
+              <option>龋齿</option>
+              <option>牙周炎</option>
+              <option>智齿冠周炎</option>
+              <option>牙髓炎</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">治疗计划</label>
+            <div style="margin-bottom: 8px; display: flex; gap: 8px; align-items: center;">
+              <select class="form-control" style="flex: 1;">
+                <option>16</option>
+                <option>17</option>
+                <option>28</option>
+              </select>
+              <select class="form-control" style="flex: 2;">
+                <option>树脂充填</option>
+                <option>根管治疗</option>
+                <option>拔牙</option>
+                <option>牙冠修复</option>
+              </select>
+              <input type="number" class="form-control" placeholder="次数" style="width: 80px;">
+              <button class="btn btn-primary" style="height: 28px; padding: 0 12px;">添加</button>
+            </div>
+            
+            <div style="border: 1px solid var(--his-border); border-radius: var(--his-radius-md); padding: 12px;">
+              <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--his-border-light);">
+                <div><strong>28</strong> - 拔牙 (1次)</div>
+                <button class="btn btn-outline" style="height: 24px; padding: 0 8px; font-size: 11px;">生成处置</button>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--his-border-light);">
+                <div><strong>16</strong> - 树脂充填 (1次)</div>
+                <button class="btn btn-outline" style="height: 24px; padding: 0 8px; font-size: 11px;">生成处置</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="btn-group">
+            <button class="btn btn-primary">保存计划</button>
+            <button class="btn btn-outline">提交</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧快捷抽屉 -->
+    <div class="quick-drawer">
+      <div class="drawer-title">快捷操作</div>
+      
+      <button class="quick-action">
+        <span>+</span> 新增医嘱
+      </button>
+      
+      <button class="quick-action secondary">
+        快速模板
+      </button>
+      
+      <button class="quick-action secondary">
+        费用清单
+      </button>
+      
+      <button class="quick-action secondary">
+        打印
+      </button>
+      
+      <div style="margin-top: 24px;">
+        <div class="drawer-title">费用状态</div>
+        <div style="display: flex; gap: 8px; margin-top: 12px;">
+          <div class="status-badge status-pending">待缴费</div>
+          <div class="status-badge status-paid">已缴费</div>
+        </div>
+        
+        <div style="margin-top: 16px; padding: 12px; background: var(--his-bg); border-radius: var(--his-radius-md);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span>树脂充填</span>
+            <span>¥300</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span>拔牙</span>
+            <span>¥500</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-weight: 600; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--his-border-light);">
+            <span>总计</span>
+            <span>¥800</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 基础交互逻辑
+    document.addEventListener('DOMContentLoaded', function() {
+      // 牙位点击事件
+      const teeth = document.querySelectorAll('.tooth');
+      teeth.forEach(tooth => {
+        tooth.addEventListener('click', function() {
+          this.classList.toggle('marked');
+          // 这里应该弹出标记面板，v1简化处理
+          alert(`牙位 ${this.textContent} 已标记`);
+        });
+      });
+
+      // Tab切换
+      const tabs = document.querySelectorAll('.tab');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+          tabs.forEach(t => t.classList.remove('active'));
+          this.classList.add('active');
+          // 实际项目中这里会切换内容
+        });
+      });
+
+      // 患者选择
+      const patients = document.querySelectorAll('.patient-item');
+      patients.forEach(patient => {
+        patient.addEventListener('click', function() {
+          patients.forEach(p => p.classList.remove('selected'));
+          this.classList.add('selected');
+          // 刷新主工作区内容
+        });
+      });
+
+      // 治疗计划生成处置
+      const generateButtons = document.querySelectorAll('.btn-outline');
+      generateButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+          alert('已生成处置记录和收费项');
+          // 实现联动规则：治疗计划 → 处置记录 + 收费项
+        });
+      });
+    });
+  </script>
+</body>
+</html>
